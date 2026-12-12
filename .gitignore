@@ -1,0 +1,23 @@
+﻿# Database credentials
+/config/database.php
+
+# Temporary database testing file
+/test-db.php
+
+# Environment files
+.env
+.env.*
+
+# Dependencies
+/node_modules/
+/vendor/
+
+# Logs
+*.log
+
+# System files
+.DS_Store
+Thumbs.db
+
+# Assignment PDF
+/Assignment - Soda Brand Landing Page and Dashboard.pdf
