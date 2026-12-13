@@ -1,4 +1,6 @@
+
 <?php
+
 $allowedFlavours = [
     "Mango Blast",
     "Berry Riot",
@@ -10,6 +12,7 @@ $selectedFlavour = $_GET["flavour"] ?? "";
 if (!in_array($selectedFlavour, $allowedFlavours, true)) {
     $selectedFlavour = "";
 }
+
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -19,7 +22,11 @@ if (!in_array($selectedFlavour, $allowedFlavours, true)) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>POPRIOT — Get Your Soda</title>
-    <meta name="description" content="Choose your favourite POPRIOT soda flavours and place your order.">
+
+    <meta
+        name="description"
+        content="Choose your favourite POPRIOT soda flavours and place your order."
+    >
 
     <script src="https://cdn.tailwindcss.com"></script>
 
@@ -28,7 +35,8 @@ if (!in_array($selectedFlavour, $allowedFlavours, true)) {
 
     <link
         href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap"
-        rel="stylesheet">
+        rel="stylesheet"
+    >
 
     <link rel="stylesheet" href="assets/css/style.css">
 </head>
@@ -37,9 +45,10 @@ if (!in_array($selectedFlavour, $allowedFlavours, true)) {
 
     <!-- NAVBAR -->
     <header class="navbar">
+
         <nav class="nav-container">
 
-            <a href="index.html" class="brand-logo">
+            <a href="index.php" class="brand-logo">
                 POP<span>RIOT</span><small>®</small>
             </a>
 
@@ -53,13 +62,20 @@ if (!in_array($selectedFlavour, $allowedFlavours, true)) {
                 PLACE YOUR ORDER <span>↗</span>
             </a>
 
-            <button type="button" class="mobile-menu" id="mobileMenu"
-                aria-label="Toggle navigation" aria-expanded="false">
+            <button
+                type="button"
+                class="mobile-menu"
+                id="mobileMenu"
+                aria-label="Toggle navigation"
+                aria-expanded="false"
+            >
                 ☰
             </button>
 
         </nav>
+
     </header>
+
 
     <main>
 
@@ -81,6 +97,7 @@ if (!in_array($selectedFlavour, $allowedFlavours, true)) {
                 </p>
 
             </div>
+
 
             <div class="order-layout">
 
@@ -106,6 +123,7 @@ if (!in_array($selectedFlavour, $allowedFlavours, true)) {
 
                 </div>
 
+
                 <!-- RIGHT SIDE -->
                 <form id="orderForm" class="order-form">
 
@@ -114,26 +132,33 @@ if (!in_array($selectedFlavour, $allowedFlavours, true)) {
                         <span>✳</span>
                     </div>
 
+
                     <!-- CUSTOMER NAME -->
                     <div class="form-group">
 
-                        <label for="customer_name">YOUR NAME *</label>
+                        <label for="customer_name">
+                            YOUR NAME *
+                        </label>
 
                         <input
                             type="text"
                             id="customer_name"
                             name="customer_name"
                             placeholder="Enter your full name"
+                            minlength="2"
                             maxlength="100"
                             required
                         >
 
                     </div>
 
+
                     <!-- PHONE NUMBER -->
                     <div class="form-group">
 
-                        <label for="phone">PHONE NUMBER *</label>
+                        <label for="phone">
+                            PHONE NUMBER *
+                        </label>
 
                         <input
                             type="tel"
@@ -142,30 +167,100 @@ if (!in_array($selectedFlavour, $allowedFlavours, true)) {
                             placeholder="Enter 10-digit mobile number"
                             pattern="[6-9][0-9]{9}"
                             maxlength="10"
+                            inputmode="numeric"
                             required
                         >
 
                     </div>
 
+
+                    <!-- DELIVERY ADDRESS -->
+                    <div class="form-group">
+
+                        <label for="delivery_address">
+                            DELIVERY ADDRESS *
+                        </label>
+
+                        <textarea
+                            id="delivery_address"
+                            name="delivery_address"
+                            placeholder="House number, building, street, area and landmark"
+                            rows="4"
+                            maxlength="500"
+                            required
+                        ></textarea>
+
+                    </div>
+
+
+                    <!-- CITY -->
+                    <div class="form-group">
+
+                        <label for="city">
+                            CITY *
+                        </label>
+
+                        <input
+                            type="text"
+                            id="city"
+                            name="city"
+                            placeholder="Enter your city"
+                            minlength="2"
+                            maxlength="100"
+                            required
+                        >
+
+                    </div>
+
+
+                    <!-- PINCODE -->
+                    <div class="form-group">
+
+                        <label for="pincode">
+                            PINCODE *
+                        </label>
+
+                        <input
+                            type="text"
+                            id="pincode"
+                            name="pincode"
+                            placeholder="Enter 6-digit PIN code"
+                            pattern="[0-9]{6}"
+                            maxlength="6"
+                            inputmode="numeric"
+                            required
+                        >
+
+                    </div>
+
+
                     <!-- FLAVOUR SELECTION -->
                     <div class="form-group">
 
-                        <label>CHOOSE YOUR FLAVOURS *</label>
+                        <label>
+                            CHOOSE YOUR FLAVOURS *
+                        </label>
 
                         <div class="flavour-options">
+
 
                             <!-- MANGO BLAST -->
                             <div class="flavour-option">
 
                                 <label>
+
                                     <input
                                         type="checkbox"
                                         class="order-flavour"
                                         value="Mango Blast"
                                         data-quantity="mangoQuantity"
-                                        <?php echo $selectedFlavour === "Mango Blast" ? "checked" : ""; ?>>
+                                        <?php echo $selectedFlavour === "Mango Blast" ? "checked" : ""; ?>
+                                    >
+
                                     <span>Mango Blast</span>
+
                                 </label>
+
 
                                 <div class="quantity-control">
 
@@ -177,6 +272,7 @@ if (!in_array($selectedFlavour, $allowedFlavours, true)) {
                                         disabled
                                     >−</button>
 
+
                                     <input
                                         type="number"
                                         id="mangoQuantity"
@@ -187,6 +283,7 @@ if (!in_array($selectedFlavour, $allowedFlavours, true)) {
                                         disabled
                                         aria-label="Mango Blast quantity"
                                     >
+
 
                                     <button
                                         type="button"
@@ -200,18 +297,24 @@ if (!in_array($selectedFlavour, $allowedFlavours, true)) {
 
                             </div>
 
+
                             <!-- BERRY RIOT -->
                             <div class="flavour-option">
 
                                 <label>
+
                                     <input
                                         type="checkbox"
                                         class="order-flavour"
                                         value="Berry Riot"
                                         data-quantity="berryQuantity"
-                                        <?php echo $selectedFlavour === "Berry Riot" ? "checked" : ""; ?>>
+                                        <?php echo $selectedFlavour === "Berry Riot" ? "checked" : ""; ?>
+                                    >
+
                                     <span>Berry Riot</span>
+
                                 </label>
+
 
                                 <div class="quantity-control">
 
@@ -223,6 +326,7 @@ if (!in_array($selectedFlavour, $allowedFlavours, true)) {
                                         disabled
                                     >−</button>
 
+
                                     <input
                                         type="number"
                                         id="berryQuantity"
@@ -233,6 +337,7 @@ if (!in_array($selectedFlavour, $allowedFlavours, true)) {
                                         disabled
                                         aria-label="Berry Riot quantity"
                                     >
+
 
                                     <button
                                         type="button"
@@ -246,18 +351,24 @@ if (!in_array($selectedFlavour, $allowedFlavours, true)) {
 
                             </div>
 
+
                             <!-- LIME RUSH -->
                             <div class="flavour-option">
 
                                 <label>
+
                                     <input
                                         type="checkbox"
                                         class="order-flavour"
                                         value="Lime Rush"
                                         data-quantity="limeQuantity"
-                                        <?php echo $selectedFlavour === "Lime Rush" ? "checked" : ""; ?>>
+                                        <?php echo $selectedFlavour === "Lime Rush" ? "checked" : ""; ?>
+                                    >
+
                                     <span>Lime Rush</span>
+
                                 </label>
+
 
                                 <div class="quantity-control">
 
@@ -269,6 +380,7 @@ if (!in_array($selectedFlavour, $allowedFlavours, true)) {
                                         disabled
                                     >−</button>
 
+
                                     <input
                                         type="number"
                                         id="limeQuantity"
@@ -279,6 +391,7 @@ if (!in_array($selectedFlavour, $allowedFlavours, true)) {
                                         disabled
                                         aria-label="Lime Rush quantity"
                                     >
+
 
                                     <button
                                         type="button"
@@ -292,17 +405,32 @@ if (!in_array($selectedFlavour, $allowedFlavours, true)) {
 
                             </div>
 
+
                         </div>
 
                     </div>
 
+
                     <!-- SUBMIT ORDER -->
-                    <button type="submit" class="submit-order" id="submitOrder">
+                    <button
+                        type="submit"
+                        class="submit-order"
+                        id="submitOrder"
+                    >
+
                         PLACE MY ORDER <span>↗</span>
+
                     </button>
 
-                    <p id="formMessage" class="form-message"
-                        role="status" aria-live="polite"></p>
+
+                    <!-- FORM MESSAGE -->
+                    <p
+                        id="formMessage"
+                        class="form-message"
+                        role="status"
+                        aria-live="polite"
+                    ></p>
+
 
                     <p class="form-note">
                         * All fields are required. Select at least one flavour.
@@ -316,12 +444,13 @@ if (!in_array($selectedFlavour, $allowedFlavours, true)) {
 
     </main>
 
+
     <!-- FOOTER -->
     <footer class="footer">
 
         <div class="footer-top">
 
-            <a href="index.html" class="brand-logo footer-logo">
+            <a href="index.php" class="brand-logo footer-logo">
                 POP<span>RIOT</span><small>®</small>
             </a>
 
@@ -330,17 +459,25 @@ if (!in_array($selectedFlavour, $allowedFlavours, true)) {
                 STAY DIFFERENT.
             </h2>
 
-            <a href="#" class="back-top">BACK TO TOP ↑</a>
+            <a href="#" class="back-top">
+                BACK TO TOP ↑
+            </a>
 
         </div>
 
+
         <div class="footer-bottom">
+
             <span>© 2026 POPRIOT. CONCEPT BRAND.</span>
+
             <span>MADE WITH A LITTLE EXTRA FIZZ ✳</span>
+
         </div>
 
     </footer>
 
+
+    <!-- JAVASCRIPT -->
     <script src="assets/js/script.js"></script>
 
 </body>

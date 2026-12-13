@@ -1,3 +1,4 @@
+
 <?php
 
 require_once __DIR__ . "/auth-check.php";
@@ -54,6 +55,9 @@ $stmt = $pdo->query("
         COALESCE(order_id, id) AS checkout_id,
         customer_name,
         phone,
+        delivery_address,
+        city,
+        pincode,
         flavour,
         quantity,
         status,
@@ -81,6 +85,9 @@ foreach ($allRows as $row) {
             "order_id" => $checkoutId,
             "customer_name" => $row["customer_name"],
             "phone" => $row["phone"],
+            "delivery_address" => $row["delivery_address"] ?? "",
+            "city" => $row["city"] ?? "",
+            "pincode" => $row["pincode"] ?? "",
             "status" => $row["status"],
             "created_at" => $row["created_at"],
             "items" => [],
@@ -98,7 +105,10 @@ foreach ($allRows as $row) {
 }
 
 
-// Safe HTML output
+// ========================================
+// 6. SAFE HTML OUTPUT
+// ========================================
+
 function e($value)
 {
     return htmlspecialchars(
@@ -109,7 +119,10 @@ function e($value)
 }
 
 
-// Status messages
+// ========================================
+// 7. STATUS MESSAGES
+// ========================================
+
 $notice = $_GET["notice"] ?? "";
 
 ?>
@@ -146,16 +159,24 @@ $notice = $_GET["notice"] ?? "";
             <div class="flex items-center gap-3 sm:gap-5">
 
                 <span class="hidden sm:block text-sm text-stone-500">
+
                     Welcome,
                     <?= e($_SESSION["admin_name"]) ?>
+
                 </span>
 
                 <form action="logout.php" method="POST">
 
-                    <input type="hidden" name="csrf_token" value="<?= e($_SESSION["csrf_token"]) ?>">
+                    <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="<?= e($_SESSION["csrf_token"]) ?>"
+                    >
 
-                    <button type="submit"
-                        class="bg-[#FF6038] hover:bg-orange-600 text-white px-5 py-2.5 rounded-lg font-bold text-sm transition">
+                    <button
+                        type="submit"
+                        class="bg-[#FF6038] hover:bg-orange-600 text-white px-5 py-2.5 rounded-lg font-bold text-sm transition"
+                    >
                         LOGOUT
                     </button>
 
@@ -256,7 +277,7 @@ $notice = $_GET["notice"] ?? "";
             </div>
 
 
-            <!-- BEST SELLING FLAVOUR -->
+            <!-- BEST-SELLING FLAVOUR -->
 
             <div class="bg-white rounded-2xl p-6 shadow-sm border border-stone-100 sm:col-span-2 lg:col-span-1">
 
@@ -319,8 +340,12 @@ $notice = $_GET["notice"] ?? "";
 
                 <div class="mt-6">
 
-                    <input type="search" id="orderSearch" placeholder="Search customer, phone or flavour..."
-                        class="w-full sm:max-w-md border border-stone-200 rounded-lg px-4 py-3 outline-none focus:border-orange-500">
+                    <input
+                        type="search"
+                        id="orderSearch"
+                        placeholder="Search customer, phone, address, city or flavour..."
+                        class="w-full sm:max-w-md border border-stone-200 rounded-lg px-4 py-3 outline-none focus:border-orange-500"
+                    >
 
                 </div>
 
@@ -331,7 +356,7 @@ $notice = $_GET["notice"] ?? "";
 
             <div class="overflow-x-auto">
 
-                <table class="w-full text-left min-w-[1000px]" id="ordersTable">
+                <table class="w-full text-left min-w-[1250px]" id="ordersTable">
 
                     <thead class="bg-[#FAF8F3] text-stone-500 text-xs uppercase tracking-wider">
 
@@ -342,6 +367,8 @@ $notice = $_GET["notice"] ?? "";
                             <th class="px-6 py-4">Customer</th>
 
                             <th class="px-6 py-4">Phone</th>
+
+                            <th class="px-6 py-4">Delivery Address</th>
 
                             <th class="px-6 py-4">Flavours</th>
 
@@ -399,6 +426,32 @@ $notice = $_GET["notice"] ?? "";
 
                                     <td class="px-6 py-5 text-stone-600">
                                         <?= e($order["phone"]) ?>
+                                    </td>
+
+
+                                    <!-- DELIVERY ADDRESS -->
+
+                                    <td class="px-6 py-5 text-sm max-w-xs">
+
+                                        <?php if (!empty($order["delivery_address"])): ?>
+
+                                            <div class="font-semibold text-[#191919] whitespace-normal">
+                                                <?= e($order["delivery_address"]) ?>
+                                            </div>
+
+                                            <div class="text-stone-500 mt-1">
+                                                <?= e($order["city"]) ?>,
+                                                <?= e($order["pincode"]) ?>
+                                            </div>
+
+                                        <?php else: ?>
+
+                                            <span class="text-stone-400">
+                                                Not provided
+                                            </span>
+
+                                        <?php endif; ?>
+
                                     </td>
 
 
@@ -468,32 +521,58 @@ $notice = $_GET["notice"] ?? "";
 
                                     <td class="px-6 py-5">
 
-                                        <form action="update-status.php" method="POST" class="flex items-center gap-2">
+                                        <form
+                                            action="update-status.php"
+                                            method="POST"
+                                            class="flex items-center gap-2"
+                                        >
 
-                                            <input type="hidden" name="csrf_token" value="<?= e($_SESSION["csrf_token"]) ?>">
+                                            <input
+                                                type="hidden"
+                                                name="csrf_token"
+                                                value="<?= e($_SESSION["csrf_token"]) ?>"
+                                            >
 
-                                            <input type="hidden" name="order_id" value="<?= e($order["order_id"]) ?>">
+                                            <input
+                                                type="hidden"
+                                                name="order_id"
+                                                value="<?= e($order["order_id"]) ?>"
+                                            >
 
-                                            <select name="status" required
-                                                class="border border-stone-200 rounded-lg px-2 py-2 text-sm outline-none focus:border-orange-500">
+                                            <select
+                                                name="status"
+                                                required
+                                                class="border border-stone-200 rounded-lg px-2 py-2 text-sm outline-none focus:border-orange-500"
+                                            >
 
-                                                <option value="new" <?= $status === "new" ? "selected" : "" ?>>
+                                                <option
+                                                    value="new"
+                                                    <?= $status === "new" ? "selected" : "" ?>
+                                                >
                                                     New
                                                 </option>
 
-                                                <option value="packed" <?= $status === "packed" ? "selected" : "" ?>>
+                                                <option
+                                                    value="packed"
+                                                    <?= $status === "packed" ? "selected" : "" ?>
+                                                >
                                                     Packed
                                                 </option>
 
-                                                <option value="shipped" <?= $status === "shipped" ? "selected" : "" ?>>
+                                                <option
+                                                    value="shipped"
+                                                    <?= $status === "shipped" ? "selected" : "" ?>
+                                                >
                                                     Shipped
                                                 </option>
 
                                             </select>
 
 
-                                            <button type="submit"
-                                                class="bg-[#FF6038] hover:bg-orange-600 text-white px-3 py-2 rounded-lg text-xs font-bold">
+                                            <button
+                                                type="submit"
+                                                class="bg-[#FF6038] hover:bg-orange-600 text-white px-3 py-2 rounded-lg text-xs font-bold"
+                                            >
                                                 SAVE
                                             </button>
 
@@ -509,7 +588,7 @@ $notice = $_GET["notice"] ?? "";
 
                             <tr>
 
-                                <td colspan="8" class="text-center py-12 text-stone-500">
+                                <td colspan="9" class="text-center py-12 text-stone-500">
                                     No orders received yet.
                                 </td>
 

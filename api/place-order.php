@@ -1,12 +1,14 @@
+
 <?php
 
 header("Content-Type: application/json; charset=UTF-8");
 
 require_once __DIR__ . "/../config/database.php";
 
-// 1. CHECK REQUEST METHO
+// 1. CHECK REQUEST METHOD
 
 if ($_SERVER["REQUEST_METHOD"] !== "POST") {
+
     http_response_code(405);
 
     echo json_encode([
@@ -17,14 +19,20 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     exit;
 }
 
-// 2. RECEIVE CUSTOMER DETAIL
+
+// 2. RECEIVE CUSTOMER DETAILS
 
 $name = trim($_POST["customer_name"] ?? "");
 $phone = trim($_POST["phone"] ?? "");
 
+$deliveryAddress = trim($_POST["delivery_address"] ?? "");
+$city = trim($_POST["city"] ?? "");
+$pincode = trim($_POST["pincode"] ?? "");
+
 $itemsJson = $_POST["items"] ?? "";
 
-// 3. VALIDATE CUSTOMER DETAIL
+
+// 3. VALIDATE CUSTOMER NAME
 
 if (
     !is_string($name) ||
@@ -32,6 +40,7 @@ if (
     strlen($name) > 100 ||
     !preg_match("/^[a-zA-Z .'-]+$/", $name)
 ) {
+
     http_response_code(422);
 
     echo json_encode([
@@ -43,10 +52,13 @@ if (
 }
 
 
+// 4. VALIDATE PHONE NUMBER
+
 if (
     !is_string($phone) ||
     !preg_match("/^[6-9][0-9]{9}$/", $phone)
 ) {
+
     http_response_code(422);
 
     echo json_encode([
@@ -57,9 +69,68 @@ if (
     exit;
 }
 
-// 4. DECODE FLAVOUR ITEM
+
+// 5. VALIDATE DELIVERY ADDRESS
+
+if (
+    !is_string($deliveryAddress) ||
+    strlen($deliveryAddress) < 5 ||
+    strlen($deliveryAddress) > 500
+) {
+
+    http_response_code(422);
+
+    echo json_encode([
+        "success" => false,
+        "message" => "Please enter a valid delivery address."
+    ]);
+
+    exit;
+}
+
+
+// 6. VALIDATE CITY
+
+if (
+    !is_string($city) ||
+    strlen($city) < 2 ||
+    strlen($city) > 100 ||
+    !preg_match("/^[a-zA-Z .'-]+$/", $city)
+) {
+
+    http_response_code(422);
+
+    echo json_encode([
+        "success" => false,
+        "message" => "Please enter a valid city."
+    ]);
+
+    exit;
+}
+
+
+// 7. VALIDATE PINCODE
+
+if (
+    !is_string($pincode) ||
+    !preg_match("/^[0-9]{6}$/", $pincode)
+) {
+
+    http_response_code(422);
+
+    echo json_encode([
+        "success" => false,
+        "message" => "Please enter a valid 6-digit pincode."
+    ]);
+
+    exit;
+}
+
+
+// 8. DECODE FLAVOUR ITEMS
 
 if (!is_string($itemsJson) || $itemsJson === "") {
+
     http_response_code(422);
 
     echo json_encode([
@@ -80,6 +151,7 @@ if (
     count($items) < 1 ||
     count($items) > 3
 ) {
+
     http_response_code(422);
 
     echo json_encode([
@@ -90,7 +162,8 @@ if (
     exit;
 }
 
-// 5. VALIDATE EACH FLAVOU
+
+// 9. VALIDATE EACH FLAVOUR
 
 $allowedFlavours = [
     "Mango Blast",
@@ -105,6 +178,7 @@ $selectedFlavours = [];
 foreach ($items as $item) {
 
     if (!is_array($item)) {
+
         http_response_code(422);
 
         echo json_encode([
@@ -128,6 +202,7 @@ foreach ($items as $item) {
         !is_string($flavour) ||
         !in_array($flavour, $allowedFlavours, true)
     ) {
+
         http_response_code(422);
 
         echo json_encode([
@@ -144,6 +219,7 @@ foreach ($items as $item) {
         $quantity < 1 ||
         $quantity > 50
     ) {
+
         http_response_code(422);
 
         echo json_encode([
@@ -155,8 +231,10 @@ foreach ($items as $item) {
     }
 
 
-    // Prevent duplicate flavour entries
+    // Prevent duplicate flavours
+
     if (in_array($flavour, $selectedFlavours, true)) {
+
         http_response_code(422);
 
         echo json_encode([
@@ -177,16 +255,17 @@ foreach ($items as $item) {
 
 }
 
-// 6. SAVE COMPLETE CHECKOU
+
+// 10. SAVE COMPLETE ORDER
 
 try {
 
-    // Start database transaction
+    // Start transaction
+
     $pdo->beginTransaction();
 
 
-    // Insert the first flavour.
-    // Its auto-increment ID will become the checkout ID.
+    // First flavour
 
     $firstItem = $validatedItems[0];
 
@@ -197,6 +276,9 @@ try {
             order_id,
             customer_name,
             phone,
+            delivery_address,
+            city,
+            pincode,
             flavour,
             quantity
         )
@@ -205,6 +287,9 @@ try {
             NULL,
             :customer_name,
             :phone,
+            :delivery_address,
+            :city,
+            :pincode,
             :flavour,
             :quantity
         )
@@ -212,18 +297,25 @@ try {
 
 
     $insert->execute([
+
         ":customer_name" => $name,
         ":phone" => $phone,
+        ":delivery_address" => $deliveryAddress,
+        ":city" => $city,
+        ":pincode" => $pincode,
         ":flavour" => $firstItem["flavour"],
         ":quantity" => $firstItem["quantity"]
+
     ]);
 
 
-    // Generate checkout ID using the first row's ID
+    // Generate checkout ID
+
     $checkoutId = (int) $pdo->lastInsertId();
 
 
-    // Assign the same ID as order_id
+    // Assign checkout ID to first row
+
     $update = $pdo->prepare("
         UPDATE orders
         SET order_id = :order_id
@@ -232,12 +324,14 @@ try {
 
 
     $update->execute([
+
         ":order_id" => $checkoutId,
         ":id" => $checkoutId
+
     ]);
 
 
-    // Insert remaining flavours with the same order_id
+    // Insert remaining flavours
 
     $remainingInsert = $pdo->prepare("
         INSERT INTO orders
@@ -245,6 +339,9 @@ try {
             order_id,
             customer_name,
             phone,
+            delivery_address,
+            city,
+            pincode,
             flavour,
             quantity
         )
@@ -253,6 +350,9 @@ try {
             :order_id,
             :customer_name,
             :phone,
+            :delivery_address,
+            :city,
+            :pincode,
             :flavour,
             :quantity
         )
@@ -263,46 +363,58 @@ try {
 
         $item = $validatedItems[$i];
 
+
         $remainingInsert->execute([
+
             ":order_id" => $checkoutId,
             ":customer_name" => $name,
             ":phone" => $phone,
+            ":delivery_address" => $deliveryAddress,
+            ":city" => $city,
+            ":pincode" => $pincode,
             ":flavour" => $item["flavour"],
             ":quantity" => $item["quantity"]
+
         ]);
 
     }
 
 
-    // Commit all flavour entries
+    // Commit transaction
+
     $pdo->commit();
 
 
-    // 7. SEND SUCCESS RESPONSE
+    // 11. SUCCESS RESPONSE
 
     http_response_code(201);
 
     echo json_encode([
+
         "success" => true,
         "message" => "Your order has been placed successfully!",
         "order_id" => $checkoutId
+
     ]);
 
 
-} catch (PDOException $e) {
+} catch (Throwable $e) {
 
-    // Roll back incomplete checkout
+    // Rollback if something goes wrong
+
     if ($pdo->inTransaction()) {
         $pdo->rollBack();
     }
 
-    error_log($e->getMessage());
+    error_log("POPRIOT Order Error: " . $e->getMessage());
 
     http_response_code(500);
 
     echo json_encode([
+
         "success" => false,
         "message" => "Something went wrong. Please try again."
+
     ]);
 
 }
